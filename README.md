@@ -9,6 +9,7 @@
 ## Quick Links
 
 - **Live Deployment (Cloudflare Workers):** [https://tillaudit.rung81shop-854.workers.dev](https://tillaudit.rung81shop-854.workers.dev)
+- **GitHub Pages:** [https://techfrontiers.github.io/tillaudit/](https://techfrontiers.github.io/tillaudit/)
 - **8-Stage Codex Evidence Pack:** [`docs/evidence/EVIDENCE_PACK.md`](docs/evidence/EVIDENCE_PACK.md)
 - **Contributor Rules & Invariants:** [`AGENTS.md`](AGENTS.md)
 - **Engineering Specification:** [`docs/spec.md`](docs/spec.md)
@@ -107,6 +108,19 @@ Remove-Item Env:NEXT_PUBLIC_BASE_PATH
 ---
 
 ## Codex Capabilities & Evidence Trail
+
+The [release verification](docs/evidence/stage-7-ship.md#release-verification) records the HTTP checks for both deployments. GitHub Actions recorded the [CI run](https://github.com/Techfrontiers/tillaudit/actions/runs/48594087075) and [Pages deployment run](https://github.com/Techfrontiers/tillaudit/actions/runs/48594087209) on `main`. The eight stage pull requests were merged into `main` in order using merge commits.
+
+| Stage | Pull request |
+| --- | --- |
+| 1. Understand | [PR #1](https://github.com/Techfrontiers/tillaudit/pull/1) |
+| 2. Plan | [PR #2](https://github.com/Techfrontiers/tillaudit/pull/2) |
+| 3. Build | [PR #3](https://github.com/Techfrontiers/tillaudit/pull/3) |
+| 4. Test | [PR #4](https://github.com/Techfrontiers/tillaudit/pull/4) |
+| 5. Review | [PR #5](https://github.com/Techfrontiers/tillaudit/pull/5) |
+| 6. Document | [PR #6](https://github.com/Techfrontiers/tillaudit/pull/6) |
+| 7. Ship | [PR #7](https://github.com/Techfrontiers/tillaudit/pull/7) |
+| 8. Automate | [PR #8](https://github.com/Techfrontiers/tillaudit/pull/8) |
 
 - **Repository Contract:** [`AGENTS.md`](AGENTS.md)
 - **Custom Project Skills:**

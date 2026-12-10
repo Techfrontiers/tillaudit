@@ -15,7 +15,9 @@ Automate continuous verification, GitHub Pages publishing, and scheduled weekly 
 
 All three workflows use `ubuntu-latest` and Node.js 22 for project commands. The actions themselves use Node.js 24-compatible releases. CI cancels stale runs for the same ref. Pages uses a single concurrency group and keeps an active deployment running. The weekly audit allows one active run per ref. Jobs that check out the repository have read-only contents access and disable checkout credential persistence. Only the Pages deploy job receives Pages and identity token write access.
 
-GitHub Pages requires GitHub Actions as its publishing source. Hosted workflow runs and Pages publishing remain pending.
+GitHub Pages uses GitHub Actions as its publishing source. See the [stage pull request index](../../README.md#codex-capabilities--evidence-trail) and [hosted release verification](stage-7-ship.md#release-verification) for the merge sequence, run results and HTTP checks.
+
+The release runs on `main` are [CI](https://github.com/Techfrontiers/tillaudit/actions/runs/48594087075) and [Deploy to GitHub Pages](https://github.com/Techfrontiers/tillaudit/actions/runs/48594087209). Both the [GitHub Pages site](https://techfrontiers.github.io/tillaudit/) and the [Cloudflare Workers site](https://tillaudit.rung81shop-854.workers.dev) returned HTTP 200.
 
 ## Local verification
 
