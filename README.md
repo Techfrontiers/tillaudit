@@ -8,7 +8,7 @@
 
 ## Quick Links
 
-- **Live Deployment (Cloudflare Workers):** _Pending Stage 7 deployment_
+- **Live Deployment (Cloudflare Workers):** [https://tillaudit.rung81shop-854.workers.dev](https://tillaudit.rung81shop-854.workers.dev)
 - **GitHub Pages (Planned):** `https://techfrontiers.github.io/tillaudit/`
 - **8-Stage Codex Evidence Pack:** [`docs/evidence/EVIDENCE_PACK.md`](docs/evidence/EVIDENCE_PACK.md)
 - **Contributor Rules & Invariants:** [`AGENTS.md`](AGENTS.md)
