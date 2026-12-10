@@ -4,10 +4,13 @@ on:
   push:
     branches:
       - main
-      - "stage-*"
+      - "stage-**"
   pull_request:
     branches:
       - main
+
+permissions:
+  contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -18,10 +21,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -35,10 +40,12 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Run unit, hardening and property tests
-        run: npm run test
+      - name: Run invariant and repository hygiene checks
+        run: npm run audit:invariants
 
       - name: Build static export (root)
+        env:
+          NEXT_PUBLIC_BASE_PATH: ""
         run: npm run build
 
       - name: Build static export (GitHub Pages subpath)

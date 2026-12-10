@@ -8,17 +8,26 @@ Automate continuous verification, GitHub Pages publishing, and scheduled weekly 
 
 | File | Trigger | Purpose |
 | --- | --- | --- |
-| `.github/workflows/ci.yml` | `push` (`main`, `stage-*`), `pull_request` (`main`) | Runs `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, root `npm run build`, and subpath `NEXT_PUBLIC_BASE_PATH=/tillaudit npm run build`. |
-| `.github/workflows/deploy.yml` | `push` (`main`), `workflow_dispatch` | Verifies tests, builds the static export under `/tillaudit`, and publishes `./out` to GitHub Pages via `actions/deploy-pages@v4`. |
-| `.github/workflows/automate.yml` | Weekly schedule (`0 2 * * 1`), `workflow_dispatch` | Runs lint, typecheck, `npm run audit:invariants` (writing a Markdown report to `$GITHUB_STEP_SUMMARY`), and a non-blocking production `npm audit` summary. |
-| `scripts/audit-invariants.mjs` | Local (`npm run audit:invariants`) & GitHub Actions | Executes the full 110-test Vitest + 600-case property suite, verifies `src/domain/` has zero browser/React imports, verifies Worldwide English hygiene across tracked files, and verifies `public/.nojekyll`. |
+| [CI](../../.github/workflows/ci.yml) | Push to `main` or `stage-**`, pull request targeting `main` | Installs locked dependencies, runs lint, type checking and the invariant audit, and builds both `/` and `/tillaudit/`. The branch glob includes stage names containing a slash. |
+| [Pages deployment](../../.github/workflows/deploy.yml) | Push to `main` or manual dispatch | Runs tests and builds the `/tillaudit/` export. The upload includes `.nojekyll`. Only a run on `main` can publish through the `github-pages` environment. |
+| [Weekly audit](../../.github/workflows/automate.yml) | Mondays at 02:00 UTC on the default branch or manual dispatch | Runs lint, type checking, the invariant audit and a non-blocking production dependency audit. |
+| [Invariant audit script](../../scripts/audit-invariants.mjs) | `npm run audit:invariants` locally and in Actions | Runs 110 Vitest tests, including three seeded property tests with 200 cases each. Scans for browser and React references in the domain layer and Thai characters in project text, and checks for `public/.nojekyll`. Writes all four results to the console and to `GITHUB_STEP_SUMMARY` when set. |
+
+All three workflows use `ubuntu-latest` and Node.js 22 for project commands. The actions themselves use Node.js 24-compatible releases. CI cancels stale runs for the same ref. Pages uses a single concurrency group and keeps an active deployment running. The weekly audit allows one active run per ref. Jobs that check out the repository have read-only contents access and disable checkout credential persistence. Only the Pages deploy job receives Pages and identity token write access.
+
+GitHub Pages requires GitHub Actions as its publishing source. Hosted workflow runs and Pages publishing remain pending.
 
 ## Local verification
+
+The commands ran from the repository root on Windows with Node.js 22.24.0 and npm 11.19.1 on 10 December 2026.
 
 | Command | Exit | Observed result |
 | --- | ---: | --- |
 | `npm run lint` | 0 | No ESLint warnings or errors. |
 | `npm run typecheck` | 0 | Strict TypeScript checking passed. |
-| `npm run test` | 0 | 11 test files passed, 110 tests passed (including 600 seeded property assertions). |
-| `npm run build` | 0 | All 4 routes prerendered and exported; offline worker prepared. |
-| `npm run audit:invariants` | 0 | All 4 automated audit checks passed (Vitest suite, pure domain isolation, English hygiene, `.nojekyll`). |
+| `npm run test` | 0 | 110 tests across 11 files, including three seeded property tests with 200 cases each. |
+| `npm run build` | 0 | Four application routes exported at the root. Asset URLs, `.nojekyll` and the offline worker were verified in `out/`. |
+| `npm run audit:invariants` | 0 | All four checks passed and the script wrote the GitHub Actions step summary. |
+| `NEXT_PUBLIC_BASE_PATH=/tillaudit npm run build` | 0 | The equivalent PowerShell build produced all four application routes with the subpath asset prefix, `.nojekyll` and the offline worker. |
+
+All three workflows passed actionlint. The action manifests confirmed support for the Node.js 24 action runtime and the Pages upload setting for hidden files. A synthetic audit run from a separate working directory with spaces in its paths preserved a child exit code of 7 and recorded two failed and two passed checks in the step summary. The hosted Ubuntu runner and GitHub Pages deployment were outside the local run.

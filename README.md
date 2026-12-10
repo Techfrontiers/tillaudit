@@ -2,14 +2,13 @@
 
 **Shift-Close, Cash Variance Detective & Double-Entry Ledger** — a deterministic, offline-capable web application for frontline cashiers, shift leads and bookkeepers.
 
-- **Zero API keys, zero backend required:** Runs 100% locally in the browser after static load.
+- **Local browser operation.** No backend or API keys are required. The production service worker caches the application for offline use after the first successful online load.
 - **Deterministic financial engineering:** Exact integer minor-unit arithmetic (`USD`, `THB`, `INR`, `EUR`), a 5-rule variance detective, and an automatic balanced double-entry journal (`Total Debits === Total Credits`).
-- **Verified craft:** 110 Vitest unit, hardening and regression tests + 600 seeded property-test assertions, zero ESLint warnings, strict TypeScript, and WCAG-checked Light-Mode FinTech UI.
+- **Verification.** Vitest passes 110 tests across 11 files, including three seeded property tests with 200 cases each. The project uses strict TypeScript and checks input and placeholder contrast.
 
 ## Quick Links
 
 - **Live Deployment (Cloudflare Workers):** [https://tillaudit.rung81shop-854.workers.dev](https://tillaudit.rung81shop-854.workers.dev)
-- **GitHub Pages (Planned):** `https://techfrontiers.github.io/tillaudit/`
 - **8-Stage Codex Evidence Pack:** [`docs/evidence/EVIDENCE_PACK.md`](docs/evidence/EVIDENCE_PACK.md)
 - **Contributor Rules & Invariants:** [`AGENTS.md`](AGENTS.md)
 - **Engineering Specification:** [`docs/spec.md`](docs/spec.md)
@@ -49,14 +48,14 @@ TillAudit replaces guesswork with pure, auditable accounting math:
 
 ```mermaid
 flowchart LR
-  Inputs["Shift Inputs, Cash Count & Industry Presets"] --> Domain["Pure Domain Engine (src/domain/)"]
-  subgraph Domain
+  Inputs["Shift Inputs, Cash Count & Industry Presets"] --> M
+  subgraph Domain["Pure Domain Engine (src/domain/)"]
     M["money.ts + validate.ts"] --> R["reconcile.ts"]
     R --> D["detect.ts (5 Deterministic Rules)"]
     R --> G["review.ts (Revision & Posting Gates)"]
     G --> J["journal.ts (Dr === Cr Invariant)"]
   end
-  Domain --> Client["Next.js Static App Shell + Offline Service Worker"]
+  G --> Client["Next.js Static App Shell + Offline Service Worker"]
   Client --> Storage["localStorage (tillaudit.history.v1)"]
   J --> CSV["RFC-4180 Formula-Safe CSV"]
   J --> Print["Printable Shift Handover Report"]
@@ -74,26 +73,35 @@ flowchart LR
 
 ## Quickstart & Verification
 
-Requires **Node.js 22+** and **npm**.
+Use **Node.js 22** and **npm** to match GitHub Actions. From the repository root, install the locked dependencies and start the development server.
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Run the full verification suite from the repository root:
+Open [http://localhost:3000](http://localhost:3000). For offline use, serve the production export over HTTPS or localhost and allow the service worker to finish caching the app.
+
+Run the verification commands from the repository root.
 
 ```bash
 npm run lint
 npm run typecheck
 npm run test
 npm run build
+npm run audit:invariants
 ```
 
-To build for a subpath deployment (such as GitHub Pages):
+The root build writes the static site to `out/`. To build for GitHub Pages at `/tillaudit/`, use the command for your shell. Both builds write to the same directory.
 
 ```bash
 NEXT_PUBLIC_BASE_PATH=/tillaudit npm run build
+```
+
+```powershell
+$env:NEXT_PUBLIC_BASE_PATH = '/tillaudit'
+npm run build
+Remove-Item Env:NEXT_PUBLIC_BASE_PATH
 ```
 
 ---
@@ -105,12 +113,14 @@ NEXT_PUBLIC_BASE_PATH=/tillaudit npm run build
   - [`.agents/skills/accounting-invariants/SKILL.md`](.agents/skills/accounting-invariants/SKILL.md)
   - [`.agents/skills/shift-reconcile-check/SKILL.md`](.agents/skills/shift-reconcile-check/SKILL.md)
 - **Lifecycle Evidence:**
-  - [Stage 1 — Understand](docs/evidence/stage-1-understand.md) (`docs/problem-discovery.md`)
-  - [Stage 2 — Plan](docs/evidence/stage-2-plan.md) (`docs/spec.md`)
+  - [Stage 1 — Understand](docs/evidence/stage-1-understand.md) ([problem discovery](docs/problem-discovery.md))
+  - [Stage 2 — Plan](docs/evidence/stage-2-plan.md) ([specification](docs/spec.md))
   - [Stage 3 — Build](docs/evidence/stage-3-build.md)
   - [Stage 4 — Test](docs/evidence/stage-4-test.md)
   - [Stage 5 — Review](docs/evidence/stage-5-review.md)
   - [Stage 6 — Document](docs/evidence/stage-6-document.md)
+  - [Stage 7 — Ship](docs/evidence/stage-7-ship.md)
+  - [Stage 8 — Automate](docs/evidence/stage-8-automate.md)
   - [Master Evidence Pack](docs/evidence/EVIDENCE_PACK.md) & [Reasoning Log](docs/evidence/reasoning-log.md)
 
 ## License

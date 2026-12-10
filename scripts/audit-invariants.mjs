@@ -1,101 +1,98 @@
-import { execSync } from "node:child_process";
-import { appendFileSync, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { appendFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = process.cwd();
-
-function collectFiles(dir, extensions) {
-  const results = [];
-  if (!existsSync(dir)) return results;
-  for (const entry of readdirSync(dir)) {
-    const full = path.join(dir, entry);
-    const stat = statSync(full);
-    if (stat.isDirectory()) {
-      results.push(...collectFiles(full, extensions));
-    } else if (extensions.some((ext) => full.endsWith(ext))) {
-      results.push(full);
-    }
-  }
-  return results;
-}
-
+const root = fileURLToPath(new URL("../", import.meta.url));
 const checks = [];
+let exitCode = 0;
 
-// 1. Run Vitest accounting, detective, security and property suite
-const testStart = Date.now();
-execSync("npm run test", { stdio: "inherit" });
-checks.push({
-  name: "Vitest unit, hardening and seeded property suite",
-  status: "PASS",
-  detail: `Completed in ${((Date.now() - testStart) / 1000).toFixed(2)}s`,
-});
-
-// 2. Verify pure domain isolation (zero browser or React imports in src/domain/)
-const domainFiles = collectFiles(path.join(root, "src", "domain"), [".ts", ".tsx"]);
-const forbiddenDomain = /\b(window|document|localStorage|sessionStorage)\b|from\s+["']react["']/;
-const domainViolations = [];
-for (const file of domainFiles) {
-  const text = readFileSync(file, "utf8");
-  if (forbiddenDomain.test(text)) domainViolations.push(path.relative(root, file));
+function collectFiles(directory, extensions) {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const file = path.join(directory, entry.name);
+    if (entry.isDirectory()) return collectFiles(file, extensions);
+    return entry.isFile() && extensions.includes(path.extname(entry.name)) ? [file] : [];
+  }).sort();
 }
-if (domainViolations.length > 0) {
-  throw new Error(`Browser or React reference found in src/domain/: ${domainViolations.join(", ")}`);
-}
-checks.push({
-  name: "Pure domain layer isolation (src/domain/)",
-  status: "PASS",
-  detail: `${domainFiles.length} domain files verified free of browser/React APIs`,
-});
 
-// 3. Verify Worldwide English hygiene across source, tests and docs
-const textFiles = [
-  ...collectFiles(path.join(root, "src"), [".ts", ".tsx", ".css", ".js"]),
-  ...collectFiles(path.join(root, "tests"), [".ts", ".tsx"]),
-  ...collectFiles(path.join(root, "docs"), [".md"]),
-  path.join(root, "README.md"),
-  path.join(root, "AGENTS.md"),
-].filter((file) => existsSync(file));
-
-const thaiPattern = /[\u0E00-\u0E7F]/;
-const thaiHits = [];
-for (const file of textFiles) {
-  if (thaiPattern.test(readFileSync(file, "utf8"))) {
-    thaiHits.push(path.relative(root, file));
+function runCheck(name, check) {
+  try {
+    checks.push({ name, status: "PASS", detail: check() });
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    console.error(detail);
+    checks.push({ name, status: "FAIL", detail });
+    exitCode ||= error.exitCode ?? 1;
   }
 }
-if (thaiHits.length > 0) {
-  throw new Error(`Non-English Thai characters detected in tracked files: ${thaiHits.join(", ")}`);
-}
-checks.push({
-  name: "Worldwide English repository hygiene",
-  status: "PASS",
-  detail: `${textFiles.length} source, test and documentation files scanned cleanly`,
+
+const jsExtensions = [".ts", ".tsx", ".js", ".cjs", ".mjs"];
+
+runCheck("Vitest unit, hardening and seeded property suite", () => {
+  const start = Date.now();
+  const options = { cwd: root, stdio: "inherit" };
+  const result = process.env.npm_execpath
+    ? spawnSync(process.execPath, [process.env.npm_execpath, "run", "test"], options)
+    : spawnSync("npm run test", { ...options, shell: true });
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    const reason = result.signal ? `signal ${result.signal}` : `exit code ${result.status}`;
+    throw Object.assign(new Error(`npm run test failed (${reason})`), { exitCode: result.status ?? 1 });
+  }
+  return `Completed in ${((Date.now() - start) / 1000).toFixed(2)}s`;
 });
 
-// 4. Verify GitHub Pages publishing marker
-const hasNoJekyll = existsSync(path.join(root, "public", ".nojekyll"));
-if (!hasNoJekyll) {
-  throw new Error("Missing public/.nojekyll required for GitHub Pages static assets");
-}
-checks.push({
-  name: "GitHub Pages static asset marker (public/.nojekyll)",
-  status: "PASS",
-  detail: "Present",
+runCheck("Domain isolation scan", () => {
+  const files = collectFiles(path.join(root, "src", "domain"), jsExtensions);
+  const forbidden = /\b(?:window|document|localStorage|sessionStorage)\b|(?:from\s*|import\s*|(?:import|require)\s*\(\s*)["']react(?:-dom)?(?:\/[^"']*)?["']/;
+  const violations = files.filter((file) => forbidden.test(readFileSync(file, "utf8")));
+  if (violations.length > 0) {
+    throw new Error(`Browser or React references found in ${violations.map((file) => path.relative(root, file)).join(", ")}`);
+  }
+  return `${files.length} domain files scanned for browser globals and React imports`;
 });
 
-const summaryLines = [
-  "## TillAudit Accounting Invariant & Health Audit",
+runCheck("Thai character scan", () => {
+  const files = [
+    ...collectFiles(path.join(root, "src"), [...jsExtensions, ".css"]),
+    ...collectFiles(path.join(root, "tests"), jsExtensions),
+    ...collectFiles(path.join(root, "docs"), [".md"]),
+    ...collectFiles(path.join(root, "scripts"), jsExtensions),
+    ...collectFiles(path.join(root, ".github", "workflows"), [".yml", ".yaml"]),
+    ...["README.md", "AGENTS.md", "LICENSE", "package.json", "package-lock.json",
+      "next.config.ts", "tailwind.config.ts", "vitest.config.ts", "tsconfig.json",
+      "eslint.config.mjs", "postcss.config.mjs"].map((file) => path.join(root, file)),
+  ];
+  const thaiPattern = /[\u0E00-\u0E7F]/;
+  const violations = files.filter((file) => thaiPattern.test(readFileSync(file, "utf8")));
+  if (violations.length > 0) {
+    throw new Error(`Thai characters found in ${violations.map((file) => path.relative(root, file)).join(", ")}`);
+  }
+  return `${files.length} project text files scanned`;
+});
+
+runCheck("GitHub Pages static asset marker", () => {
+  if (!existsSync(path.join(root, "public", ".nojekyll"))) {
+    throw new Error("Missing public/.nojekyll");
+  }
+  return "public/.nojekyll is present";
+});
+
+const summary = [
+  "## TillAudit Invariant & Health Audit",
   "",
   `Timestamp (UTC): \`${new Date().toISOString()}\``,
   "",
   "| Check | Status | Detail |",
   "| --- | :---: | --- |",
-  ...checks.map((c) => `| ${c.name} | ${c.status} | ${c.detail} |`),
+  ...checks.map(({ name, status, detail }) =>
+    `| ${name} | ${status} | ${detail.replaceAll("|", "\\|").replace(/[\r\n]+/g, " ")} |`),
   "",
-];
-const summary = summaryLines.join("\n");
+].join("\n");
+
 console.log("\n" + summary);
 
 if (process.env.GITHUB_STEP_SUMMARY) {
   appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + "\n", "utf8");
 }
+process.exitCode = exitCode;

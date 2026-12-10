@@ -8,15 +8,21 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: invariant-audit-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -38,5 +44,5 @@ jobs:
           if npm audit --omit=dev --audit-level=high; then
             echo "No high or critical production advisories found." >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "Production advisories detected; review workflow logs." >> "$GITHUB_STEP_SUMMARY"
+            echo "High or critical advisories may be present, or npm audit could not complete. Review the workflow log." >> "$GITHUB_STEP_SUMMARY"
           fi
