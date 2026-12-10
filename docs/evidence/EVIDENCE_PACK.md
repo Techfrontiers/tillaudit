@@ -22,7 +22,7 @@ Each stage was developed on a dedicated branch in strict sequential order with f
 | **5. Review** | `stage-5/review-fixes` | Adversarial security, accounting, subpath offline & WCAG contrast hardening + 3 new regression suites (+22 tests, total 110 tests) | [stage-5-review.md](stage-5-review.md) | Complete (PR links pending push) |
 | **6. Document** | `stage-6/docs-and-evidence` | `README.md`, 4 real Light-Mode production screenshots (`docs/screenshots/`), Mermaid architecture diagram, master `EVIDENCE_PACK.md` | [stage-6-document.md](stage-6-document.md) | Complete |
 | **7. Ship** | `stage-7/ship` | Live Cloudflare Workers Static Assets deployment (`https://tillaudit.rung81shop-854.workers.dev`) + HTTP 200 smoke verification across all 5 endpoints + GitHub Pages subpath readiness | [stage-7-ship.md](stage-7-ship.md) | Complete |
-| **8. Automate** | `stage-8/automate` | GitHub Actions `ci.yml`, `deploy.yml` (Pages), `automate.yml` (weekly invariant & health audit) + `scripts/audit-invariants.mjs` | [stage-8-automate.md](stage-8-automate.md) | Pending Stage 8 |
+| **8. Automate** | `stage-8/automate` | GitHub Actions `ci.yml` (root + subpath builds), `deploy.yml` (GitHub Pages), `automate.yml` (weekly invariant & health audit) + `scripts/audit-invariants.mjs` | [stage-8-automate.md](stage-8-automate.md) | Complete |
 
 ---
 

@@ -1,0 +1,42 @@
+name: Weekly Invariant & Health Audit
+
+on:
+  schedule:
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint and typecheck
+        run: |
+          npm run lint
+          npm run typecheck
+
+      - name: Run accounting invariant and hygiene audit
+        run: npm run audit:invariants
+
+      - name: Check production dependency advisories (non-blocking)
+        run: |
+          echo "### Production Dependency Audit" >> "$GITHUB_STEP_SUMMARY"
+          if npm audit --omit=dev --audit-level=high; then
+            echo "No high or critical production advisories found." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Production advisories detected; review workflow logs." >> "$GITHUB_STEP_SUMMARY"
+          fi
