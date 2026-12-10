@@ -3,6 +3,8 @@
 **Project:** `TillAudit` (Shift-Close, Cash Variance Detective & Double-Entry Ledger)  
 **Live Deployment (Cloudflare Workers):** [https://tillaudit.rung81shop-854.workers.dev](https://tillaudit.rung81shop-854.workers.dev)
 
+**GitHub Pages:** [https://techfrontiers.github.io/tillaudit/](https://techfrontiers.github.io/tillaudit/)
+
 This evidence pack documents every stage of building `TillAudit` from problem discovery through automated continuous verification, mapping factual repository artifacts to each evaluation pillar.
 
 ---
@@ -17,10 +19,10 @@ Each stage was developed on a dedicated branch in strict sequential order with f
 | **2. Plan** | `stage-2/plan-and-skills` | Full TypeScript domain & UI specification (`docs/spec.md`), 59-case test matrix (T01–T59), 2 custom project skills in `.agents/skills/` | [stage-2-plan.md](stage-2-plan.md) | Complete |
 | **3. Build** | `stage-3/core-and-ui` | 3A: Next.js static-export scaffold + 11 pure domain modules (`src/domain/`); 3B: 4 Light-Mode FinTech SaaS routes, responsive shell, offline service worker | [stage-3-build.md](stage-3-build.md) | Complete |
 | **4. Test** | `stage-4/test-suite` | 88 tests across 8 Vitest files, including 3 seeded property tests with 200 cases each, plus headless Chrome checks for T58–T59 and an offline favicon fix | [stage-4-test.md](stage-4-test.md) | Complete |
-| **5. Review** | `stage-5/review-fixes` | Adversarial security, accounting, subpath offline & WCAG contrast hardening + 3 new regression suites (+22 tests, total 110 tests) | [stage-5-review.md](stage-5-review.md) | Complete (PR links pending push) |
+| **5. Review** | `stage-5/review-fixes` | Adversarial security, accounting, subpath offline & WCAG contrast hardening + 3 new regression suites (+22 tests, total 110 tests) | [stage-5-review.md](stage-5-review.md) | Complete. Codex results and follow-up fixes recorded. |
 | **6. Document** | `stage-6/docs-and-evidence` | `README.md`, 4 real Light-Mode production screenshots (`docs/screenshots/`), Mermaid architecture diagram, master `EVIDENCE_PACK.md` | [stage-6-document.md](stage-6-document.md) | Complete |
 | **7. Ship** | `stage-7/ship` | Live Cloudflare Workers Static Assets deployment (`https://tillaudit.rung81shop-854.workers.dev`) + HTTP 200 smoke verification across all 5 endpoints + GitHub Pages subpath readiness | [stage-7-ship.md](stage-7-ship.md) | Complete |
-| **8. Automate** | `stage-8/automate` | CI for root and subpath builds, a GitHub Pages publishing workflow, and a weekly invariant audit | [stage-8-automate.md](stage-8-automate.md) | Configured. Hosted runs pending. |
+| **8. Automate** | `stage-8/automate` | CI for root and subpath builds, a GitHub Pages publishing workflow, and a weekly invariant audit | [stage-8-automate.md](stage-8-automate.md) | [Hosted release verification](stage-7-ship.md#release-verification) |
 
 ---
 
@@ -51,7 +53,8 @@ The [reasoning log](reasoning-log.md) records model and effort choices by task.
 
 - **Verification on 10 December 2026.** All five local commands exited with code 0 on Windows and Node.js 22.24.0. Vitest passed 110 tests across 11 files, including three property tests with 200 generated cases each using seeds `55001`, `56001` and `57001`. Both build paths produced four application routes, `.nojekyll` and the offline worker. [Command results and workflow validation](stage-8-automate.md#local-verification)
 - **Documentation and release checks.** Reviewed four 1280 × 900 screenshots and verified 54 local links in README and the evidence records. A fresh install from the lockfile served Shift Close at `localhost:3000`. All five Cloudflare endpoints returned HTTP 200. [Screenshot evidence](stage-6-document.md), [live HTTP results](stage-7-ship.md#live-http-smoke-test)
-- **Workflow and audit fixes.** CI now matches stage branches containing slashes. Pages deploys only from `main` and grants write permissions to the deployment job. The invariant audit reports all checks even if a test fails, preserves its nonzero exit status, and includes workflow YAML, scripts and package files in the Thai character scan. Local workflow validation passed. Hosted Actions and Pages publishing remain pending. [Automation evidence](stage-8-automate.md)
+- **Workflow and audit fixes.** CI now matches stage branches containing slashes. Pages deploys only from `main` and grants write permissions to the deployment job. The invariant audit reports all checks even if a test fails, preserves its nonzero exit status, and includes workflow YAML, scripts and package files in the Thai character scan. [Automation evidence](stage-8-automate.md)
+- **Merged stages and live deployments.** The [stage pull request index](../../README.md#codex-capabilities--evidence-trail) links PRs #1 through #8. The [release verification](stage-7-ship.md#release-verification) records the CI and Pages deployment runs and the HTTP result for both hosts.
 - **Real Defects Caught & Fixed:**
   1. Embedded app icon in `src/app/layout.tsx` to eliminate 6 offline `/favicon.ico` requests (verified **0 server requests** offline in headless Chrome).
   2. Added `prepareRestore`/`confirmRestore` with TOCTOU guard so corrupted `localStorage` cannot trap a cashier out of backup recovery.

@@ -27,3 +27,14 @@ On 10 December 2026, all four application routes and the generated offline servi
 - [x] Live deployment succeeded on Cloudflare Workers Static Assets.
 - [x] All five live HTTPS endpoints returned HTTP 200 with non-empty HTML/JS payloads.
 - [x] The public application routes and offline worker were accessible without credentials.
+
+## Release verification
+
+The eight stage pull requests were merged into `main` in order using merge commits. GitHub Pages was enabled through the GitHub API with `build_type: workflow`. [Stage pull request index](../../README.md#codex-capabilities--evidence-trail)
+
+| Surface | Verified result |
+| --- | --- |
+| [Cloudflare Workers](https://tillaudit.rung81shop-854.workers.dev) | HTTP 200 |
+| [GitHub Pages](https://techfrontiers.github.io/tillaudit/) | HTTP 200 |
+| [CI on main](https://github.com/Techfrontiers/tillaudit/actions/runs/48594087075) | Success for merge commit `c41f8ad` |
+| [Deploy to GitHub Pages on main](https://github.com/Techfrontiers/tillaudit/actions/runs/48594087209) | Success for merge commit `c41f8ad` |

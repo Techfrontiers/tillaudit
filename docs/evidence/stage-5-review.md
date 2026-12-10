@@ -29,4 +29,14 @@ Codex Work Mode authored all code hardening changes and the three new regression
 
 ## GitHub PR `@codex review`
 
-Stacked stage pull requests (`stage-1/understand` through `stage-5/review-fixes`) will be pushed to `Techfrontiers/tillaudit` in Step 5B to record live GitHub PR review links and outcomes here.
+| Pull request | Codex Code Review | Codex Security Review |
+| --- | --- | --- |
+| [PR #2](https://github.com/Techfrontiers/tillaudit/pull/2) | [No major issues reported](https://github.com/Techfrontiers/tillaudit/pull/2#issuecomment-7592593894) | [No security issues reported](https://github.com/Techfrontiers/tillaudit/pull/2#issuecomment-7592631759) |
+| [PR #3](https://github.com/Techfrontiers/tillaudit/pull/3) | [One P1 and two P2 findings](https://github.com/Techfrontiers/tillaudit/pull/3#pullrequestreview-6283875126) | [No security issues reported](https://github.com/Techfrontiers/tillaudit/pull/3#issuecomment-7592708270) |
+| [PR #5](https://github.com/Techfrontiers/tillaudit/pull/5) | [No major issues reported on the hardening changes](https://github.com/Techfrontiers/tillaudit/pull/5#issuecomment-7592605658) | [No security issues reported](https://github.com/Techfrontiers/tillaudit/pull/5#issuecomment-7592662599) |
+
+| Finding on PR #3 | Resolution |
+| --- | --- |
+| [P1: Detector and CSV coverage](https://github.com/Techfrontiers/tillaudit/pull/3#discussion_r4875574746) | [PR #4](https://github.com/Techfrontiers/tillaudit/pull/4) added 88 Vitest tests, including detector and CSV cases and three property tests with 600 seeded cases in total. [Thread reply](https://github.com/Techfrontiers/tillaudit/pull/3#discussion_r4875692719) |
+| [P2: Payment evidence reference reuse](https://github.com/Techfrontiers/tillaudit/pull/3#discussion_r4875574767) | [PR #5](https://github.com/Techfrontiers/tillaudit/pull/5) fixed reuse after unconfirming evidence and added regression coverage. [Thread reply](https://github.com/Techfrontiers/tillaudit/pull/3#discussion_r4875693038) |
+| [P2: Backup recovery over malformed local storage](https://github.com/Techfrontiers/tillaudit/pull/3#discussion_r4875574779) | [PR #5](https://github.com/Techfrontiers/tillaudit/pull/5) fixed explicit restore over unreadable history and added regression coverage. [Thread reply](https://github.com/Techfrontiers/tillaudit/pull/3#discussion_r4875693337) |
