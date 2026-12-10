@@ -1,9 +1,7 @@
 # TillAudit — Codex Evidence Pack
 
 **Project:** `TillAudit` (Shift-Close, Cash Variance Detective & Double-Entry Ledger)  
-**Repository:** `https://github.com/Techfrontiers/tillaudit`  
-**Live Deployment (Cloudflare Workers):** [https://tillaudit.rung81shop-854.workers.dev](https://tillaudit.rung81shop-854.workers.dev)  
-**GitHub Pages (Planned):** `https://techfrontiers.github.io/tillaudit/`
+**Live Deployment (Cloudflare Workers):** [https://tillaudit.rung81shop-854.workers.dev](https://tillaudit.rung81shop-854.workers.dev)
 
 This evidence pack documents every stage of building `TillAudit` from problem discovery through automated continuous verification, mapping factual repository artifacts to each evaluation pillar.
 
@@ -18,11 +16,11 @@ Each stage was developed on a dedicated branch in strict sequential order with f
 | **1. Understand** | `stage-1/understand` | Problem discovery across 3 industries, 5-cause variance taxonomy, worked 8-account balanced close, `AGENTS.md` contributor contract | [stage-1-understand.md](stage-1-understand.md) | Complete |
 | **2. Plan** | `stage-2/plan-and-skills` | Full TypeScript domain & UI specification (`docs/spec.md`), 59-case test matrix (T01–T59), 2 custom project skills in `.agents/skills/` | [stage-2-plan.md](stage-2-plan.md) | Complete |
 | **3. Build** | `stage-3/core-and-ui` | 3A: Next.js static-export scaffold + 11 pure domain modules (`src/domain/`); 3B: 4 Light-Mode FinTech SaaS routes, responsive shell, offline service worker | [stage-3-build.md](stage-3-build.md) | Complete |
-| **4. Test** | `stage-4/test-suite` | 8 Vitest suites (88 tests covering T01–T57 + 3 seeded property tests x 200 cases), headless Chrome checks (T58–T59), offline favicon fix | [stage-4-test.md](stage-4-test.md) | Complete |
+| **4. Test** | `stage-4/test-suite` | 88 tests across 8 Vitest files, including 3 seeded property tests with 200 cases each, plus headless Chrome checks for T58–T59 and an offline favicon fix | [stage-4-test.md](stage-4-test.md) | Complete |
 | **5. Review** | `stage-5/review-fixes` | Adversarial security, accounting, subpath offline & WCAG contrast hardening + 3 new regression suites (+22 tests, total 110 tests) | [stage-5-review.md](stage-5-review.md) | Complete (PR links pending push) |
 | **6. Document** | `stage-6/docs-and-evidence` | `README.md`, 4 real Light-Mode production screenshots (`docs/screenshots/`), Mermaid architecture diagram, master `EVIDENCE_PACK.md` | [stage-6-document.md](stage-6-document.md) | Complete |
 | **7. Ship** | `stage-7/ship` | Live Cloudflare Workers Static Assets deployment (`https://tillaudit.rung81shop-854.workers.dev`) + HTTP 200 smoke verification across all 5 endpoints + GitHub Pages subpath readiness | [stage-7-ship.md](stage-7-ship.md) | Complete |
-| **8. Automate** | `stage-8/automate` | GitHub Actions `ci.yml`, `deploy.yml` (Pages), `automate.yml` (weekly invariant & health audit) + `scripts/audit-invariants.mjs` | [stage-8-automate.md](stage-8-automate.md) | Pending Stage 8 |
+| **8. Automate** | `stage-8/automate` | CI for root and subpath builds, a GitHub Pages publishing workflow, and a weekly invariant audit | [stage-8-automate.md](stage-8-automate.md) | Configured. Hosted runs pending. |
 
 ---
 
@@ -39,19 +37,21 @@ Each stage was developed on a dedicated branch in strict sequential order with f
 
 ## 3. Model & Reasoning-Effort Discipline
 
-Reasoning effort was matched deliberately to task complexity rather than running maximum effort on boilerplate:
+The [reasoning log](reasoning-log.md) records model and effort choices by task.
 - **`low` effort:** Repository bootstrap, `.gitignore`, `LICENSE`, and evidence table scaffold (Step 1A).
 - **`medium` effort:** UI components & client shell on top of a verified domain engine (Step 3B) and executing the pre-specified 59-case test matrix (Stage 4).
 - **`high` effort:** Domain problem analysis & `AGENTS.md` contract (Step 1B), full TypeScript & algorithm specification + custom skills (Stage 2), pure accounting & variance detective engine (Step 3A), and adversarial security/subpath/accounting hardening review (Step 5A).
 - **Local CLI / Maintainer operations (`N/A`):** Deterministic static screenshot capture (Stage 6), Cloudflare Workers Wrangler deployment (Stage 7), and GitHub Actions workflow configuration (Stage 8).
 
-**Execution note:** OpenAI Codex Work Mode (`GPT-6.2 Astra`) authored Stages 1A through 5A (domain specification, `AGENTS.md`, custom skills, 11 domain modules, 4 UI routes, 110 Vitest tests, and hardening fixes) across deliberate `low`, `medium`, and `high` reasoning efforts before reaching workspace credit limits. Operational release steps (screenshot capture, Cloudflare Workers deployment, and GitHub Actions YAML setup) were completed locally by the solo maintainer via standard CLI tooling (`chrome`, `wrangler`, `npm`), with every tool, model and effort level recorded factually in [`docs/evidence/reasoning-log.md`](reasoning-log.md).
+- **Stages 6–8 verification and polish.** Codex chat metadata confirmed `GPT-6.2 Sol` at `medium` effort for documentation review, release configuration, and CI and automation verification. The earlier `GPT-6.2 Astra` entries document the choice for deeper domain, accounting and security analysis.
 
 ---
 
 ## 4. Working Result & Engineering Craft
 
-- **Verification Commands:** `npm run lint` (0 warnings/errors), `npm run typecheck` (`strict: true`, `noUncheckedIndexedAccess: true`, 0 errors), `npm run test` (**11 suites / 110 tests passed**, including 600 seeded property assertions with seeds `55001`, `56001`, `57001`), and `npm run build` (4 static routes exported to `out/` + offline service worker manifest).
+- **Verification on 10 December 2026.** All five local commands exited with code 0 on Windows and Node.js 22.24.0. Vitest passed 110 tests across 11 files, including three property tests with 200 generated cases each using seeds `55001`, `56001` and `57001`. Both build paths produced four application routes, `.nojekyll` and the offline worker. [Command results and workflow validation](stage-8-automate.md#local-verification)
+- **Documentation and release checks.** Reviewed four 1280 × 900 screenshots and verified 54 local links in README and the evidence records. A fresh install from the lockfile served Shift Close at `localhost:3000`. All five Cloudflare endpoints returned HTTP 200. [Screenshot evidence](stage-6-document.md), [live HTTP results](stage-7-ship.md#live-http-smoke-test)
+- **Workflow and audit fixes.** CI now matches stage branches containing slashes. Pages deploys only from `main` and grants write permissions to the deployment job. The invariant audit reports all checks even if a test fails, preserves its nonzero exit status, and includes workflow YAML, scripts and package files in the Thai character scan. Local workflow validation passed. Hosted Actions and Pages publishing remain pending. [Automation evidence](stage-8-automate.md)
 - **Real Defects Caught & Fixed:**
   1. Embedded app icon in `src/app/layout.tsx` to eliminate 6 offline `/favicon.ico` requests (verified **0 server requests** offline in headless Chrome).
   2. Added `prepareRestore`/`confirmRestore` with TOCTOU guard so corrupted `localStorage` cannot trap a cashier out of backup recovery.
@@ -64,4 +64,4 @@ Reasoning effort was matched deliberately to task complexity rather than running
 
 ## 5. Problem Worth Solving & Originality
 
-Frontline shift workers across retail, hospitality and fuel/EV stations reconcile tills every shift. TillAudit solves a real daily financial pain point without inventing a fake AI wrapper or requiring paid APIs: deterministic integer math, evidence-linked variance diagnostics, and balanced double-entry accounting run locally in any modern browser.
+Frontline shift workers across retail, hospitality and fuel and EV stations reconcile tills every shift. TillAudit runs integer money calculations, evidence-linked variance checks and balanced journal generation in the browser.

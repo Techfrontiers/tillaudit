@@ -5,10 +5,11 @@
     "dev": "next dev",
     "build": "next build",
     "postbuild": "node scripts/prepare-offline.mjs",
-    "lint": "next lint",
+    "lint": "eslint src tests scripts next.config.ts tailwind.config.ts vitest.config.ts eslint.config.mjs postcss.config.mjs --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "audit:invariants": "node scripts/audit-invariants.mjs"
   },
   "dependencies": {
     "next": "^15.2.0",
