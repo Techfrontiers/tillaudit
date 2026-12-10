@@ -85,7 +85,7 @@ export function applyDecision(record: ShiftRecord, decision: ReviewDecision): Sh
   detect(current.input, decisions);
   // Keep the verified snapshot when its review evidence changes.
   if (record.status === "verified") {
-    return inReview(record, [...record.revisions, { ...current, number: current.number + 1, decisions, residualReview: null }]);
+    return inReview(record, [...record.revisions, structuredClone({ ...current, number: current.number + 1, decisions, residualReview: null })]);
   }
   return inReview(record, [...record.revisions.slice(0, -1), { ...current, decisions }]);
 }
@@ -99,7 +99,8 @@ export function reviseShift(record: ShiftRecord, input: ShiftInput): ShiftRecord
 
 export function verifyShift(record: ShiftRecord, review?: Revision["residualReview"]): ShiftRecord {
   const current = editable(record);
-  const revision = { ...current, residualReview: review === undefined ? current.residualReview : structuredClone(review) };
+  const revision = { ...(record.status === "verified" ? structuredClone(current) : current),
+    residualReview: review === undefined ? current.residualReview : structuredClone(review) };
   if (record.status === "verified" && review === undefined) return record;
   if (record.status === "verified") revision.number++;
   const earlier = record.status === "verified" ? record.revisions : record.revisions.slice(0, -1);

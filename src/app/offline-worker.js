@@ -4,14 +4,16 @@ const files = ["OFFLINE_FILES"];
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName);
-    await cache.addAll(files.map(path => new URL(path, self.registration.scope).href));
-    await self.skipWaiting();
+    await cache.addAll(files.map(path => new Request(new URL(path, self.registration.scope), {cache: "reload"})));
+    // An updated worker waits for open tills to finish using the previous export.
   })());
 });
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     for (const key of await caches.keys()) {
-      if (key.startsWith(prefix) && key !== cacheName) await caches.delete(key);
+      if (key.startsWith(prefix) && /^[a-f0-9]{16}$/.test(key.slice(prefix.length)) && key !== cacheName) {
+        await caches.delete(key);
+      }
     }
     await self.clients.claim();
   })());
