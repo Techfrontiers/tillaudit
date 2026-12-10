@@ -13,6 +13,26 @@ export function readHistory() {
   return data === null ? [] : previewBackup(data);
 }
 
+export function prepareRestore(text: string) {
+  const shifts = previewBackup(text);
+  const previous = window.localStorage.getItem(key);
+  const saved = previous === null ? null : parseAndValidateBackupV1(previous);
+  const count = saved === null ? 0 : saved.ok ? saved.value.shifts.length : null;
+  return { shifts, previous, count };
+}
+
+export function confirmRestore(plan: ReturnType<typeof prepareRestore>) {
+  const data = exportBackupV1(plan.shifts, new Date().toISOString());
+  if (window.localStorage.getItem(key) !== plan.previous) {
+    throw new DomainError("Saved shifts changed. Choose the backup again to review the replacement.");
+  }
+  try {
+    window.localStorage.setItem(key, data);
+  } catch {
+    throw new DomainError("Your shifts could not be saved. Check the available space and try again.");
+  }
+}
+
 export function writeHistory(records: readonly ShiftRecord[], previous: readonly ShiftRecord[]) {
   const data = exportBackupV1(records, new Date().toISOString());
   if (JSON.stringify(previous) !== JSON.stringify(readHistory())) {

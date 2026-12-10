@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { currentRevision, detect, DomainError, industryPresets, minor, newShift, reviseShift, type CurrencyCode, type ShiftInput, type ShiftRecord } from "@/domain";
-import { readHistory, writeHistory } from "./history-store";
+import { confirmRestore, prepareRestore, readHistory, writeHistory } from "./history-store";
 
 const faces = {
   USD: [10000,5000,2000,1000,500,100,25,10,5,1],
@@ -36,7 +36,7 @@ function useWorkspace() {
       setReady(true);
     } catch {
       setReady(false);
-      setWarning("Saved shifts could not be opened. Allow storage on this device and try again.");
+      setWarning("Saved shifts could not be opened. Check device storage or restore a backup from Shift History.");
     }
   }
   useEffect(() => { reload(); }, []);
@@ -66,9 +66,10 @@ function useWorkspace() {
     const firstSave = record.source === "user" && !history.some(item => item.id === record.id);
     save(firstSave ? newShift(input) : reviseShift(record, input));
   }
-  function restore(items: readonly ShiftRecord[]) {
-    const next = items.at(-1) ?? blank("USD");
-    persist(items);
+  function restore(plan: ReturnType<typeof prepareRestore>) {
+    const next = plan.shifts.at(-1) ?? blank("USD");
+    confirmRestore(plan);
+    setHistory(plan.shifts);
     select(next);
     setReady(true);
     setMessage("Your shifts have been restored.");
