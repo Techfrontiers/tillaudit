@@ -2,7 +2,7 @@
 
 **Project:** `TillAudit` (Shift-Close, Cash Variance Detective & Double-Entry Ledger)  
 **Repository:** `https://github.com/Techfrontiers/tillaudit`  
-**Live Deployment (Cloudflare Workers):** _Pending Stage 7 deployment_  
+**Live Deployment (Cloudflare Workers):** [https://tillaudit.rung81shop-854.workers.dev](https://tillaudit.rung81shop-854.workers.dev)  
 **GitHub Pages (Planned):** `https://techfrontiers.github.io/tillaudit/`
 
 This evidence pack documents every stage of building `TillAudit` from problem discovery through automated continuous verification, mapping factual repository artifacts to each evaluation pillar.
@@ -21,7 +21,7 @@ Each stage was developed on a dedicated branch in strict sequential order with f
 | **4. Test** | `stage-4/test-suite` | 8 Vitest suites (88 tests covering T01–T57 + 3 seeded property tests x 200 cases), headless Chrome checks (T58–T59), offline favicon fix | [stage-4-test.md](stage-4-test.md) | Complete |
 | **5. Review** | `stage-5/review-fixes` | Adversarial security, accounting, subpath offline & WCAG contrast hardening + 3 new regression suites (+22 tests, total 110 tests) | [stage-5-review.md](stage-5-review.md) | Complete (PR links pending push) |
 | **6. Document** | `stage-6/docs-and-evidence` | `README.md`, 4 real Light-Mode production screenshots (`docs/screenshots/`), Mermaid architecture diagram, master `EVIDENCE_PACK.md` | [stage-6-document.md](stage-6-document.md) | Complete |
-| **7. Ship** | `stage-7/ship` | Live Cloudflare Workers Static Assets deployment + HTTP 200 smoke verification + GitHub Pages subpath readiness | [stage-7-ship.md](stage-7-ship.md) | Pending Stage 7 |
+| **7. Ship** | `stage-7/ship` | Live Cloudflare Workers Static Assets deployment (`https://tillaudit.rung81shop-854.workers.dev`) + HTTP 200 smoke verification across all 5 endpoints + GitHub Pages subpath readiness | [stage-7-ship.md](stage-7-ship.md) | Complete |
 | **8. Automate** | `stage-8/automate` | GitHub Actions `ci.yml`, `deploy.yml` (Pages), `automate.yml` (weekly invariant & health audit) + `scripts/audit-invariants.mjs` | [stage-8-automate.md](stage-8-automate.md) | Pending Stage 8 |
 
 ---
